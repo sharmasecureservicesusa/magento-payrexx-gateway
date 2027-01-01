@@ -1,16 +1,12 @@
 <?xml version="1.0"?>
 <!--
 /**
- * Payrexx Payment Gateway
+ * Payrexx Payment Gateway Module
  *
- * Copyright © 2018 PAYREXX AG (https://www.payrexx.com)
- * See LICENSE.txt for license details.
- *
- * @copyright   2018 PAYREXX AG
- * @author      Payrexx <support@payrexx.com>
- * @package     magento2
- * @subpackage  payrexx_payment_gateway
- * @version     1.0.0
+ * @category  Payrexx
+ * @package   Payrexx_PaymentGateway
+ * @author    Support <support@payrexx.com>
+ * @copyright PAYREXX AG
  */
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
@@ -19,11 +15,323 @@
             <payrexx_payment>
                 <active>0</active>
                 <title>Payrexx</title>
-                <payment_action>authorize</payment_action> <!-- You can use another methor like capture  -->
+                <payment_action>authorize</payment_action> <!-- You can use anothed method like capture  -->
                 <order_status>pending_payment</order_status> <!-- set default order status-->
                 <model>Payrexx\PaymentGateway\Model\PaymentMethod</model>
-                <sort_order>1</sort_order>
+                <sort_order>0</sort_order>
             </payrexx_payment>
+            <payrexx_payment_masterpass>
+                <active>0</active>
+                <title>Masterpass by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodMasterpass</model>
+                <sort_order>1</sort_order>
+            </payrexx_payment_masterpass>
+            <payrexx_payment_mastercard>
+                <active>0</active>
+                <title>Mastercard by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodMastercard</model>
+                <sort_order>2</sort_order>
+            </payrexx_payment_mastercard>
+            <payrexx_payment_visa>
+                <active>0</active>
+                <title>Visa by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodVisa</model>
+                <sort_order>3</sort_order>
+            </payrexx_payment_visa>
+            <payrexx_payment_apple_pay>
+                <active>0</active>
+                <title>ApplePay by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodApplePay</model>
+                <sort_order>4</sort_order>
+            </payrexx_payment_apple_pay>
+            <payrexx_payment_maestro>
+                <active>0</active>
+                <title>Maestro by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodMaestro</model>
+                <sort_order>5</sort_order>
+            </payrexx_payment_maestro>
+            <payrexx_payment_jcb>
+                <active>0</active>
+                <title>Jcb by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodJcb</model>
+                <sort_order>6</sort_order>
+            </payrexx_payment_jcb>
+            <payrexx_payment_american_express>
+                <active>0</active>
+                <title>American Express by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodAmericanExpress</model>
+                <sort_order>7</sort_order>
+            </payrexx_payment_american_express>
+            <payrexx_payment_paypal>
+                <active>0</active>
+                <title>Paypal by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodPaypal</model>
+                <sort_order>9</sort_order>
+            </payrexx_payment_paypal>
+            <payrexx_payment_bitcoin>
+                <active>0</active>
+                <title>Bitcoin by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodBitcoin</model>
+                <sort_order>10</sort_order>
+            </payrexx_payment_bitcoin>
+            <payrexx_payment_klarna>
+                <active>0</active>
+                <title>Klarna by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodKlarna</model>
+                <sort_order>11</sort_order>
+            </payrexx_payment_klarna>
+            <payrexx_payment_billpay>
+                <active>0</active>
+                <title>Billpay by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodBillpay</model>
+                <sort_order>12</sort_order>
+            </payrexx_payment_billpay>
+            <payrexx_payment_bonus>
+                <active>0</active>
+                <title>Bonuscard by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodBonus</model>
+                <sort_order>13</sort_order>
+            </payrexx_payment_bonus>
+            <payrexx_payment_cashu>
+                <active>0</active>
+                <title>Cashu by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodCashu</model>
+                <sort_order>14</sort_order>
+            </payrexx_payment_cashu>
+            <payrexx_payment_cb>
+                <active>0</active>
+                <title>Cb by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodCb</model>
+                <sort_order>15</sort_order>
+            </payrexx_payment_cb>
+            <payrexx_payment_diners_club>
+                <active>0</active>
+                <title>Diners Club by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodDinersClub</model>
+                <sort_order>16</sort_order>
+            </payrexx_payment_diners_club>
+            <payrexx_payment_sepa_direct_debit>
+                <active>0</active>
+                <title>Sepa Direct Debit by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodSepaDirectDebit</model>
+                <sort_order>17</sort_order>
+            </payrexx_payment_sepa_direct_debit>
+            <payrexx_payment_discover>
+                <active>0</active>
+                <title>Discover by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodDiscover</model>
+                <sort_order>18</sort_order>
+            </payrexx_payment_discover>
+            <payrexx_payment_elv>
+                <active>0</active>
+                <title>Elv by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodElv</model>
+                <sort_order>19</sort_order>
+            </payrexx_payment_elv>
+            <payrexx_payment_ideal>
+                <active>0</active>
+                <title>Ideal by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodIdeal</model>
+                <sort_order>20</sort_order>
+            </payrexx_payment_ideal>
+            <payrexx_payment_invoice>
+                <active>0</active>
+                <title>Invoice by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodInvoice</model>
+                <sort_order>21</sort_order>
+            </payrexx_payment_invoice>
+            <payrexx_payment_myone>
+                <active>0</active>
+                <title>Myone by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodMyone</model>
+                <sort_order>22</sort_order>
+            </payrexx_payment_myone>
+            <payrexx_payment_paysafecard>
+                <active>0</active>
+                <title>Paysafecard by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodPaysafeCard</model>
+                <sort_order>23</sort_order>
+            </payrexx_payment_paysafecard>
+            <payrexx_payment_post_finance_pay>
+                <active>0</active>
+                <title>Post Finance Pay by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PostFinancePay</model>
+                <sort_order>24</sort_order>
+            </payrexx_payment_post_finance_pay>
+            <payrexx_payment_swissbilling>
+                <active>0</active>
+                <title>Swissbilling by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodSwissBilling</model>
+                <sort_order>26</sort_order>
+            </payrexx_payment_swissbilling>
+            <payrexx_payment_twint>
+                <active>0</active>
+                <title>Twint by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodTwint</model>
+                <sort_order>27</sort_order>
+            </payrexx_payment_twint>
+            <payrexx_payment_barzahlen>
+                <active>0</active>
+                <title>Barzahlen by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodBarzahlen</model>
+                <sort_order>28</sort_order>
+            </payrexx_payment_barzahlen>
+            <payrexx_payment_bancontact>
+                <active>0</active>
+                <title>Bancontact by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodBancontact</model>
+                <sort_order>29</sort_order>
+            </payrexx_payment_bancontact>
+            <payrexx_payment_giropay>
+                <active>0</active>
+                <title>Giropay by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodGiropay</model>
+                <sort_order>30</sort_order>
+            </payrexx_payment_giropay>
+            <payrexx_payment_eps>
+                <active>0</active>
+                <title>Eps by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodEps</model>
+                <sort_order>31</sort_order>
+            </payrexx_payment_eps>
+            <payrexx_payment_google_pay>
+                <active>0</active>
+                <title>Google Pay by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodGooglePay</model>
+                <sort_order>32</sort_order>
+            </payrexx_payment_google_pay>
+            <payrexx_payment_oney>
+                <active>0</active>
+                <title>Oney by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodOney</model>
+                <sort_order>35</sort_order>
+            </payrexx_payment_oney>
+            <payrexx_payment_centi>
+                <active>0</active>
+                <title>Centi by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodCenti</model>
+                <sort_order>36</sort_order>
+            </payrexx_payment_centi>
+            <payrexx_payment_heidipay>
+                <active>0</active>
+                <title>Heidipay by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodHeidipay</model>
+                <sort_order>37</sort_order>
+            </payrexx_payment_heidipay>
+            <payrexx_payment_bank_transfer>
+                <active>0</active>
+                <title>Bank Transfer by Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodBankTransfer</model>
+                <sort_order>38</sort_order>
+            </payrexx_payment_bank_transfer>
+            <payrexx_payment_pay_by_bank>
+                <active>0</active>
+                <title>Pay by Bank via Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodPayByBank</model>
+                <sort_order>39</sort_order>
+            </payrexx_payment_pay_by_bank>
+            <payrexx_payment_powerpay>
+                <active>0</active>
+                <title>Powerpay via Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodPowerpay</model>
+                <sort_order>40</sort_order>
+            </payrexx_payment_powerpay>
+            <payrexx_payment_cembrapay>
+                <active>0</active>
+                <title>Purchase on Account (CembraPay)</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodCembraPay</model>
+                <sort_order>41</sort_order>
+            </payrexx_payment_cembrapay>
+            <payrexx_payment_crypto>
+                <active>0</active>
+                <title>Crypto via Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodCrypto</model>
+                <sort_order>42</sort_order>
+            </payrexx_payment_crypto>
+            <payrexx_payment_verd_cash>
+                <active>0</active>
+                <title>VERD.cash via Payrexx</title>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <model>Payrexx\PaymentGateway\Model\PaymentMethodVerdCash</model>
+                <sort_order>43</sort_order>
+            </payrexx_payment_verd_cash>
         </payment>
     </default>
 </config>

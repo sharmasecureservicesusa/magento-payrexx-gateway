@@ -2,14 +2,14 @@
     "name": "payrexx/payment-gateway",
     "description": "Payrexx Payment Gateway module for Magento 2",
     "require": {
-        "php": "~5.5.0|~5.6.0|~7.0.0|~7.1.0",
-        "payrexx/payrexx": "@dev"
+        "php": "^8.0",
+        "payrexx/payrexx": "^2.0.12"
     },
     "type": "magento2-module",
     "license": [
         "OSL-3.0"
     ],
-    "version": "1.0.0",
+    "version": "1.4.12",
     "autoload": {
         "files": [
             "registration.php"

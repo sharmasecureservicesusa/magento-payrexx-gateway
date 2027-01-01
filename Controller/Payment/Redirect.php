@@ -1,19 +1,19 @@
 <?php
 /**
- * Payrexx Payment Gateway
+ * Payrexx Payment Gateway Module
  *
- * Copyright © 2018 PAYREXX AG (https://www.payrexx.com)
- * See LICENSE.txt for license details.
- *
- * @copyright   2018 PAYREXX AG
  * @author      Payrexx <support@payrexx.com>
+ * @copyright   Payrexx AG
  * @package     magento2
  * @subpackage  payrexx_payment_gateway
- * @version     1.0.0
  */
 namespace Payrexx\PaymentGateway\Controller\Payment;
 
 use Magento\Framework\App\ObjectManager;
+use Magento\Framework\App\ProductMetadataInterface;
+use Magento\Framework\Module\ModuleListInterface;
+use Magento\Sales\Model\Order;
+use Payrexx\PaymentGateway\Model\PaymentMethod;
 
 /**
  * Class \Payrexx\PaymentGateway\Controller\Payment\Redirect
@@ -42,10 +42,8 @@ class Redirect extends \Payrexx\PaymentGateway\Controller\AbstractAction
         // Create payrexx gateway using Payrexx Api
         $response = $this->createPayrexxGateway($order);
         if ($response) {
-            $this->setPaymentAdditionalInfo($order->getPayment(), $response);
-            // Fix the redirect URL
-            $payrexxUrl = $this->resolvePayrexxUrl($response->getLink());
-            $this->_redirect($payrexxUrl);
+            $this->setPaymentAdditionalInfo($order->getPayment(), $response, $order->getStoreId());
+            $this->_redirect($response->getLink());
             return;
         }
 
@@ -67,8 +65,10 @@ class Redirect extends \Payrexx\PaymentGateway\Controller\AbstractAction
             '\Payrexx\Models\Request\Gateway'
         );
 
+        $gateway->setSkipResultPage(true);
         $gateway->setPsp([]);
-        $gateway->setAmount($order->getGrandTotal() * 100);
+        $gateway->setValidity(15);
+        $gateway->setAmount((int)(string)($order->getGrandTotal() * 100));
         $gateway->setCurrency($order->getOrderCurrencyCode());
 
         // Set order id as the reference id
@@ -79,10 +79,28 @@ class Redirect extends \Payrexx\PaymentGateway\Controller\AbstractAction
         );
         // Set failure page url to redirect after unsuccessfull payment
         $gateway->setFailedRedirectUrl(
-            $this->_url->getUrl('checkout/onepage/failure')
+            $this->_url->getUrl('payrexx/payment/failure')
+        );
+        // Set failure page url to redirect after unsuccessfull payment
+        $gateway->setCancelRedirectUrl(
+            $this->_url->getUrl('payrexx/payment/failure')
         );
 
+        $baskets = $this->getBaskets($order);
+        // verify basket items amount equal to grand total
+        $basketAmount = 0;
+        foreach ($baskets as $basket) {
+            $basketAmount += $basket['quantity'] * $basket['amount'];
+        }
+        if ($basketAmount === $order->getGrandTotal() * 100) {
+            $gateway->setBasket($baskets);
+        } else {
+            $purpose = $this->createPurposeByBasket($baskets);
+            $gateway->setPurpose($purpose);
+        }
+
         $billingAddress = $order->getBillingAddress();
+        $shippingAddress = $order->getShippingAddress();
 
         // Contact information which should be stored along with payment
         $fields = [
@@ -91,10 +109,17 @@ class Redirect extends \Payrexx\PaymentGateway\Controller\AbstractAction
             'company'  => $billingAddress->getCompany(),
             'street'   => implode(',', $billingAddress->getStreet()),
             'postcode' => $billingAddress->getPostcode(),
-            'place'    => $billingAddress->getRegion(),
+            'place'    => $billingAddress->getCity(),
             'country'  => $billingAddress->getCountryId(),
             'phone'    => $billingAddress->getTelephone(),
-            'email'    => $billingAddress->getEmail()
+            'email'    => $billingAddress->getEmail(),
+            'delivery_forename' => $shippingAddress->getFirstname(),
+            'delivery_surname'  => $shippingAddress->getLastname(),
+            'delivery_company'  => $shippingAddress->getCompany(),
+            'delivery_street'   => implode(',', $shippingAddress->getStreet()),
+            'delivery_postcode' => $shippingAddress->getPostcode(),
+            'delivery_place'    => $shippingAddress->getCity(),
+            'delivery_country'  => $shippingAddress->getCountryId(),
         ];
 
         // Add contact information
@@ -102,26 +127,39 @@ class Redirect extends \Payrexx\PaymentGateway\Controller\AbstractAction
             $gateway->addField($type, $value);
         }
 
+        $payment = $order->getPayment();
+        $paymentMethod = $payment->getMethod();
+        if ($paymentMethod != PaymentMethod::PAYMENT_METHOD_PAYREXX_CODE) {
+            $pm = preg_replace('/^(payrexx_payment_)*(.*)/s', '$2', $paymentMethod);
+            $pm = str_replace('_', '-', $pm);
+            $gateway->setPm([$pm]);
+        }
+        $lang = $this->getLang();
+        if (!empty($lang) && method_exists($gateway, 'setLanguage')) {
+            $gateway->setLanguage($lang);
+        }
+
         try {
-            // Create payrexx instance
-            $payrexx = $this->getPayrexxInstance();
-            // Create payrexx gateway
+            $payrexx = $this->getPayrexxInstance($order->getStoreId());
+            $metaData = $this->getMetaData();
+            if (!empty($metaData)) {
+                $payrexx->setHttpHeaders($metaData);
+            }
             return $payrexx->create($gateway);
         } catch (\Payrexx\PayrexxException $e) {
-            $this->logger->addError(
+            $this->logger->error(
                 'Payrexx Gateway creation : ' . json_encode($e->getMessage())
             );
-            return;
+            return null;
         }
     }
 
     /**
-     * Get language based URL.
+     * Get language.
      *
-     * @param  string $url payment link
      * @return string
      */
-    private function resolvePayrexxUrl($url)
+    private function getLang(): string
     {
         $resolver = ObjectManager::getInstance()->get(
             '\Magento\Framework\Locale\ResolverInterface'
@@ -131,14 +169,7 @@ class Redirect extends \Payrexx\PaymentGateway\Controller\AbstractAction
         if (empty($locale)) {
             $locale = $resolver->getDefaultLocale();
         }
-        $lang = strstr($resolver->getLocale(), '_', true);
-
-        // Add current/default language into URL
-        return preg_replace(
-            '/^(https:\/\/[a-z0-9.]+)\/(.*)$/',
-            '$1/'. $lang .'/$2',
-            $url
-        );
+        return strstr($resolver->getLocale(), '_', true);
     }
 
     /**
@@ -146,14 +177,15 @@ class Redirect extends \Payrexx\PaymentGateway\Controller\AbstractAction
      *
      * @param \Magento\Payment\Model\Info       $payment Payment related info
      * @param \Payrexx\Models\Response\Gateway  $gateway Payrexx gateway
+     * @param int                               $storeId
      */
-    private function setPaymentAdditionalInfo($payment, $gateway)
+    private function setPaymentAdditionalInfo($payment, $gateway, $storeId)
     {
         // Generate security hash based on hash alogorithm.
         $hash = hash_hmac(
             'sha1',
             $gateway->getHash(),
-            $this->getPayrexxConfig()['api_secret'],
+            $this->getPayrexxConfig($storeId)['api_secret'],
             false
         );
 
@@ -167,5 +199,72 @@ class Redirect extends \Payrexx\PaymentGateway\Controller\AbstractAction
             $hash
         );
         $payment->save();
+    }
+
+    private function getMetaData(): array
+    {
+        $objectManager = ObjectManager::getInstance();
+        try {
+            $productMetadata = $objectManager->get(ProductMetadataInterface::class);
+            $moduleList = $objectManager->get(ModuleListInterface::class);
+            $moduleName = 'Payrexx_PaymentGateway';
+            $info = $moduleList->getOne($moduleName);
+            return [
+                'X-Shop-Version'   => (string) $productMetadata->getVersion(),
+                'X-Plugin-Version' => (string) $info['setup_version'],
+            ];
+        } catch (\Exception $e) {
+            return [];
+        }
+    }
+
+    private function getBaskets(Order $order): array
+    {
+        $baskets = [];
+        foreach ($order->getAllItems() as $product) {
+            if ($product->getPrice() <= 0) {
+                continue;
+            }
+            $baskets[] = [
+                'name' => $product->getName(),
+                'description' => $product->getDescription(),
+                'quantity' => $product->getQtyOrdered(),
+                'amount' => $product->getPriceInclTax() * 100,
+                'sku' => $product->getSku(),
+            ];
+        }
+
+        $shippingAmount = $order->getShippingInclTax();
+        if ($shippingAmount > 0) {
+            $baskets[] = [
+                'name' => 'Shipping',
+                'quantity' => 1,
+                'amount' => $shippingAmount * 100,
+            ];
+        }
+
+        $discountAmount = abs($order->getDiscountAmount());
+        if ($discountAmount > 0) {
+            $baskets[] = [
+                'name' => 'Discount',
+                'quantity' => 1,
+                'amount' => $discountAmount * -100,
+            ];
+        }
+        return $baskets;
+    }
+
+    private function createPurposeByBasket(array $products): string
+    {
+        $desc = [];
+        foreach ($products as $product) {
+            $desc[] = implode(' ', [
+                $product['name'],
+                $product['quantity'],
+                'x',
+                number_format($product['amount'] / 100, 2, '.'),
+            ]);
+        }
+        return implode('; ', $desc);
     }
 }
